@@ -10,4 +10,5 @@ fi
 #source /choreonoid_ws/install/setup.bash
 source /irsl_entryrc
 
-jupyter lab --allow-root --no-browser --ip=0.0.0.0 --port=${JUPYTER_PORT} ${_NOTE_DIR} --FileCheckpoints.checkpoint_dir=/tmp --ServerApp.token=''
+#--FileContentsManager.delete_to_trash=False
+jupyter lab --allow-root --no-browser --ip=0.0.0.0 --port=${JUPYTER_PORT} ${_NOTE_DIR} --FileCheckpoints.checkpoint_dir=/tmp --FileContentsManager.delete_to_trash=False --ServerApp.token=''

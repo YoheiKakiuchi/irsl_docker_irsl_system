@@ -6,6 +6,7 @@ set -e
 ## (cd your_target_workspace; bash $SC)
 
 SCRIPT_DIR=$(cd $(dirname $0); pwd)
+_BUILD_=
 
 ### install choreonoid
 if [ "${ROS_DISTRO}" == "noetic" -o "${ROS_DISTRO}" == "one" ]; then
@@ -99,4 +100,28 @@ else
     ## build using ament
     echo 'run command below';
     echo '/bin/bash -c "source /opt/ros/${ROS_DISTRO}/setup.bash && colcon build --parallel-workers 1 --merge-install --event-handlers console_direct+ desktop_notification- log_command+ status- --cmake-args -DCMAKE_POLICY_VERSION_MINIMUM=3.5 --ament-cmake-args -DCMAKE_POLICY_VERSION_MINIMUM=3.5 --packages-up-to irsl_choreonoid_ros"';
+fi
+
+if [ -n "${_BUILD_}" ]; then
+    source install/setup.bash
+
+    if [ ! -e install/share/kernels ]; then
+        cp -r ${SCRIPT_DIR}/files/kernels install/share/kernels
+    fi
+
+    CNOID_VER="$(echo $(find install/share -maxdepth 1 -name choreonoid-*) | sed -e 's@.*choreonoid-\(.*\)@\1@g')"
+    if [ ! -e install/share/choreonoid-${CNOID_VER}/robot_assembler/irsl ]; then
+        git clone https://github.com/IRSL-tut/robot_assembler_config_IRSL.git install/share/choreonoid-${CNOID_VER}/robot_assembler/irsl
+    fi
+else
+    INSTALL_DIR=$(pwd)/install
+    cat <<EOF
+if [ ! -e ${INSTALL_DIR}/share/kernels ]; then
+    cp -r ${SCRIPT_DIR}/files/kernels ${INSTALL_DIR}/share/kernels
+fi
+CNOID_VER="\$(echo \$(find ${INSTALL_DIR}/share -maxdepth 1 -name choreonoid-*) | sed -e 's@.*choreonoid-\(.*\)@\1@g')"
+if [ ! -e ${INSTALL_DIR}/share/choreonoid-\${CNOID_VER}/robot_assembler/irsl ]; then
+    git clone https://github.com/IRSL-tut/robot_assembler_config_IRSL.git ${INSTALL_DIR}/share/choreonoid-\${CNOID_VER}/robot_assembler/irsl
+fi
+EOF
 fi
